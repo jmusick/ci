@@ -20,8 +20,9 @@ Reusable GitHub Actions workflows that jmusick's repos call from a short `ci.yml
 
 Current callers, all pinned to v0.3.0: dorian-black, firelands-current, hidden-lodge-website, jd-musick,
 jm, orboro-net, pneumaris, simon-rook, stone-dragon-media and tagstash use `baseline.yml` and
-`web-app.yml` (hidden-lodge-website also `release.yml`), and skills uses `baseline.yml`. The rest are
-tracked in issue #3.
+`web-app.yml` (hidden-lodge-website also `release.yml`), and skills and wrought-arcana use
+`baseline.yml`. Each repo that hasn't moved yet has its own issue to add them: hidden-lodge-sim,
+hidden-lodge-addon, hidden-lodge-desktop, tagstash-extension and chomp-chomp-panic.
 
 ## Changes reach callers only through a pin bump
 
