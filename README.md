@@ -47,9 +47,8 @@ The checks job installs from the lockfile and runs whichever of these commands a
 | `after-build-command` | |
 
 Before installing, the checks job applies the same npm version floor and lockfile integrity check as
-the baseline. The baseline runs that check in
-parallel, so without this copy `npm ci` could run an unreviewed install script before anything
-rejected it.
+the baseline. The baseline runs that check in parallel, so without this copy `npm ci` could run an
+unreviewed install script before anything rejected it.
 
 `node-version`, `node-version-file` and `working-directory` work as in the baseline. With
 `working-directory` set, every command runs in that folder.
@@ -72,17 +71,18 @@ in [`publish.yml`](.github/workflows/publish.yml).
 ## Using them in a repo
 
 1. Copy [`templates/web-app-ci.yml`](templates/web-app-ci.yml) to `.github/workflows/ci.yml` and keep only
-   the commands the repo has scripts for. Require its **CI gate** check in branch protection: it passes
-   only when every other job passed.
+   the commands the repo has scripts for. A repo that isn't a web app deletes the `web-app` job and its
+   entry in the gate's `needs`. Require the **CI gate** check in branch protection: it passes only when
+   every other job passed.
 2. For a repo that publishes releases, copy [`templates/release-ci.yml`](templates/release-ci.yml) to
    `.github/workflows/release.yml` and swap in the repo's own build.
 3. Pin every `uses: jmusick/ci/...` line to a release commit, with the tag as a comment:
 
    ```yaml
-   uses: jmusick/ci/.github/workflows/web-app.yml@<commit sha> # v0.2.0
+   uses: jmusick/ci/.github/workflows/web-app.yml@<commit sha> # vX.Y.Z
    ```
 
-   `gh api repos/jmusick/ci/commits/v0.2.0 --jq .sha` prints the commit.
+   `gh api repos/jmusick/ci/commits/vX.Y.Z --jq .sha` prints the commit for a release.
 4. Copy [`templates/dependabot.yml`](templates/dependabot.yml) to `.github/dependabot.yml`. Its
    `github-actions` entry is what proposes newer releases of these workflows.
 
@@ -94,6 +94,6 @@ in [`publish.yml`](.github/workflows/publish.yml).
 - The shared workflows fetch `scripts/` from their own repo and commit (`job.workflow_repository` and
   `job.workflow_sha`), so a caller's pin covers the scripts too.
 - The Self-check workflow runs actionlint over the workflows and templates, the script tests in `tests/`
-  (`node --test "tests/*.test.mjs"` locally), and the baseline on this repo.
+  (`node --test "tests/*.test.mjs"` locally), and both shared workflows on `tests/fixtures/sample-project`.
 - Release by adding a CHANGELOG entry and pushing a `vX.Y.Z` tag. The Publish workflow creates the GitHub
   Release. Callers move when they merge the Dependabot PR.
