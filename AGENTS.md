@@ -18,14 +18,19 @@ Reusable GitHub Actions workflows that jmusick's repos call from a short `ci.yml
 | `scripts/*.mjs` | baseline, web-app | The npm version floor and lockfile integrity checks, dependency-free Node |
 | `templates/` | copied by hand | Starting points for a repo's `ci.yml`, `release.yml` and `dependabot.yml` |
 
-Current callers, all 19 pinned to v0.3.0:
+Most of jmusick's repos call these workflows. To see which ones, and the release each is pinned to,
+read their workflow files from GitHub (GitHub's code search misses some of them):
 
-- `baseline.yml` and `web-app.yml`: astir, dorian-black, firelands-current, hidden-lodge-website,
-  jd-musick, jm, orboro-net, pneumaris, simon-rook, stone-dragon-media and tagstash.
-- `baseline.yml` only: chomp-chomp-panic, hidden-lodge-addon, hidden-lodge-desktop, hidden-lodge-sim,
-  price-scout, skills, tagstash-extension and wrought-arcana.
-- `release.yml` as well: astir, hidden-lodge-desktop, hidden-lodge-website, price-scout and
-  tagstash-extension.
+```bash
+gh repo list jmusick --limit 200 --json name --jq '.[].name' | while read -r repo; do
+  for file in ci release; do
+    gh api "repos/jmusick/$repo/contents/.github/workflows/$file.yml" --jq .content 2>/dev/null |
+      base64 -d 2>/dev/null | grep -oE 'jmusick/ci/\S+ # v[0-9.]+' | sed -E "s#^#$repo #; s#@[0-9a-f]+##"
+  done
+done
+```
+
+Check them before changing an input: a caller that sets a removed input fails on its next pin bump.
 
 ## Changes reach callers only through a pin bump
 
