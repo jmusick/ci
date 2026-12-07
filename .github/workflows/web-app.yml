@@ -1,6 +1,6 @@
 # Lint, type check, test, build and post-build checks for the Cloudflare web apps (Astro or Vite).
-# Enforces the same npm version floor as the baseline before installing. Each check runs only when its
-# command is set, so a repo turns on exactly the checks it has scripts for.
+# Enforces the same npm version floor and lockfile check as the baseline before installing. Each check
+# runs only when its command is set, so a repo turns on exactly the checks it has scripts for.
 #
 # Call it from a repo's own workflow:
 #
@@ -111,6 +111,11 @@ jobs:
         env:
           NPM_MIN_VERSION: ${{ inputs.npm-min-version }}
         run: node "$RUNNER_TEMP/shared-ci/check-npm-version.mjs" --min "$NPM_MIN_VERSION"
+
+      # npm ci below runs install scripts, and the baseline's copy of this check runs in parallel, so
+      # without it here an unreviewed install script would run before anything rejected it.
+      - name: Lockfile integrity
+        run: node "$RUNNER_TEMP/shared-ci/check-lockfile.mjs"
 
       - name: Install from the lockfile
         run: npm ci

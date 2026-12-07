@@ -4,6 +4,11 @@
 
 ### Changed
 
+- `web-app.yml` runs the lockfile integrity check before `npm ci`. The baseline's copy runs in parallel,
+  so in a repo that lists `allowScripts` without `strict-allow-scripts=true` in `.npmrc`, an unreviewed
+  install script used to run in the web app job before the baseline rejected it. The step only fails
+  where the baseline already fails, so a caller's CI gate result doesn't change.
+
 - `templates/dependabot.yml` now checks monthly instead of weekly on Mondays, and new jmusick/ci
   releases skip the github-actions cooldown so callers see them right away.
 

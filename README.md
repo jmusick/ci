@@ -47,8 +47,10 @@ The checks job installs from the lockfile and runs whichever of these commands a
 | `build-command` | `npm run build` |
 | `after-build-command` | |
 
-The checks job applies the same npm version floor as the baseline before installing, with the same
-`npm-min-version` input.
+Before installing, the checks job applies the same npm version floor as the baseline, with the same
+`npm-min-version` input, and the same lockfile integrity check. The baseline runs that check in
+parallel, so without this copy `npm ci` could run an unreviewed install script before anything
+rejected it.
 
 `node-version` and `node-version-file` work as in the baseline.
 
