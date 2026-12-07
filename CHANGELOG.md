@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- `working-directory` input on `baseline.yml` and `web-app.yml`, for an npm project that isn't at the
+  repo root. It defaults to `.`, so callers that don't set it see no change.
+
 ### Changed
 
 - `web-app.yml` runs the lockfile integrity check before `npm ci`. The baseline's copy runs in parallel,

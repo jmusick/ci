@@ -13,7 +13,7 @@ Reusable GitHub Actions workflows that jmusick's repos call from a short `ci.yml
 | `.github/workflows/baseline.yml` | every repo | Gitleaks history scan, npm version floor, lockfile integrity, `npm ci`, `npm audit`, signature check, dependency review |
 | `.github/workflows/web-app.yml` | Astro/Vite Cloudflare apps | Setup, lint, type check, test, build, after-build checks |
 | `.github/workflows/release.yml` | repos that publish releases | GitHub Release for a pushed `vX.Y.Z` tag through the `gh` CLI |
-| `.github/workflows/self-check.yml` | this repo | actionlint, the script tests, and the baseline run on this repo |
+| `.github/workflows/self-check.yml` | this repo | actionlint, the script tests, and both shared workflows run on the sample project |
 | `.github/workflows/publish.yml` | this repo | Publishes this repo's own releases through `release.yml` |
 | `scripts/*.mjs` | baseline, web-app | The npm version floor and lockfile integrity checks, dependency-free Node |
 | `templates/` | copied by hand | Starting points for a repo's `ci.yml`, `release.yml` and `dependabot.yml` |
@@ -49,7 +49,7 @@ comment. So:
   caller's own workflow file and are meant to run as written.
 - Shared scripts are checked out from `job.workflow_repository` at `job.workflow_sha` so they match the
   caller's pin, then moved out of the workspace. Keep the guard that fails when either is empty; an
-  empty value checks out the caller's repo instead. The same steps run in `self-check.yml` so a context
+  empty value checks out the caller's repo instead. Self-check calls both shared workflows, so a context
   that stops resolving fails here first. `.github/actionlint.yaml` silences actionlint's "not defined"
   error for these two properties until actionlint knows them.
 - Each step that only applies sometimes has its own `if:`, so a caller turns on exactly what it sets.
@@ -63,7 +63,9 @@ comment. So:
   with a comment saying what it checks and how to run it.
 - Run the tests with the glob, as CI does: `node --test "tests/*.test.mjs"`. A bare `node --test tests/`
   fails.
-- `tests/fixtures/sample-project` is a minimal npm project both scripts must pass.
+- `tests/fixtures/sample-project` is a minimal npm project both scripts must pass. Self-check runs
+  `baseline.yml` and `web-app.yml` on it through their `working-directory` input, so its lockfile must
+  be one npm can really install, with the registry's own integrity hashes.
 
 ## Docs and comments
 

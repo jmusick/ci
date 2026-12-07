@@ -16,7 +16,8 @@ check changed here reaches every repo on its next pin bump.
 | Input | Default | |
 |---|---|---|
 | `node-version` | `24` | Ignored when `node-version-file` is set. |
-| `node-version-file` | | For example `.nvmrc` or `.node-version`. |
+| `node-version-file` | | For example `.nvmrc` or `.node-version`, relative to the repo root. |
+| `working-directory` | `.` | Folder with `package.json` and `package-lock.json` for the npm checks. The secret scan always covers the whole repo. |
 | `audit-level` | `high` | Lowest `npm audit` severity that fails the job. |
 | `npm-min-version` | | Oldest npm allowed. See the npm version floor below. |
 | `ignore-gitleaks-allow` | `false` | Report findings even on lines with an inline `gitleaks:allow` comment, so exceptions can only live in `.gitleaks.toml`. |
@@ -52,7 +53,8 @@ Before installing, the checks job applies the same npm version floor as the base
 parallel, so without this copy `npm ci` could run an unreviewed install script before anything
 rejected it.
 
-`node-version` and `node-version-file` work as in the baseline.
+`node-version`, `node-version-file` and `working-directory` work as in the baseline. With
+`working-directory` set, every command runs in that folder.
 
 ### `release.yml`: GitHub Releases for version tags
 

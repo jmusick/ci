@@ -17,9 +17,13 @@ on:
         type: string
         default: '24'
       node-version-file:
-        description: File to read the Node version from, such as .nvmrc or .node-version.
+        description: File to read the Node version from, such as .nvmrc or .node-version, relative to the repo root.
         type: string
         default: ''
+      working-directory:
+        description: Folder holding package.json and package-lock.json for the npm checks, relative to the repo root. The secret scan always covers the whole repo.
+        type: string
+        default: .
       audit-level:
         description: Lowest npm audit severity that fails the job (low, moderate, high or critical).
         type: string
@@ -79,6 +83,9 @@ jobs:
     name: Dependency checks
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -126,8 +133,8 @@ jobs:
             exit 1
           fi
           echo "Shared scripts from $SHARED_REPO@$SHARED_SHA"
-          mv .shared-ci/scripts "$RUNNER_TEMP/shared-ci"
-          rm -rf .shared-ci
+          mv "$GITHUB_WORKSPACE/.shared-ci/scripts" "$RUNNER_TEMP/shared-ci"
+          rm -rf "$GITHUB_WORKSPACE/.shared-ci"
 
       - name: npm version floor
         if: steps.npm.outputs.found == 'true'
