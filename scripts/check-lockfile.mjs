@@ -55,14 +55,18 @@ export function findProblems(pkg, lock, { requireAllowScripts = true } = {}) {
     const name = entry.name ?? packageName(path);
     const label = `${path} (${entry.version})`;
 
-    if (typeof entry.resolved !== 'string' || !entry.resolved.startsWith(REGISTRY)) {
-      note(`${label}: resolved URL is not ${REGISTRY} (${entry.resolved ?? 'missing'})`);
-    } else {
-      const expected = `${REGISTRY}${name}/-/${name.split('/').pop()}-${entry.version}.tgz`;
-      if (entry.resolved !== expected) note(`${label}: tarball URL ${entry.resolved} does not match ${expected}`);
-    }
-    if (typeof entry.integrity !== 'string' || !/^sha512-[A-Za-z0-9+/]{86}==$/.test(entry.integrity)) {
-      note(`${label}: missing or non-sha512 integrity hash`);
+    // A bundled dependency ships inside its parent's tarball, so npm records no resolved URL or hash
+    // for it: the parent's are what cover it.
+    if (!entry.inBundle) {
+      if (typeof entry.resolved !== 'string' || !entry.resolved.startsWith(REGISTRY)) {
+        note(`${label}: resolved URL is not ${REGISTRY} (${entry.resolved ?? 'missing'})`);
+      } else {
+        const expected = `${REGISTRY}${name}/-/${name.split('/').pop()}-${entry.version}.tgz`;
+        if (entry.resolved !== expected) note(`${label}: tarball URL ${entry.resolved} does not match ${expected}`);
+      }
+      if (typeof entry.integrity !== 'string' || !/^sha512-[A-Za-z0-9+/]{86}==$/.test(entry.integrity)) {
+        note(`${label}: missing or non-sha512 integrity hash`);
+      }
     }
     if (entry.hasInstallScript && !entry.optional && !covered(name, entry.version)) {
       const message = `${label}: runs install scripts but is not listed in package.json "allowScripts" (add "${name}@${entry.version}" after reviewing it)`;

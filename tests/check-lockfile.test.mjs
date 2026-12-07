@@ -84,6 +84,23 @@ test('allowScripts entries set to false still count as reviewed', () => {
   assert.deepEqual(findProblems({ ...pkg, allowScripts: { native: false } }, lock).problems, []);
 });
 
+test('a bundled dependency needs no resolved URL or hash, but its install scripts still need review', () => {
+  const bundler = { version: '1.0.0', resolved: `${REGISTRY}bundler/-/bundler-1.0.0.tgz`, integrity, bundleDependencies: ['inner'] };
+  const quiet = lockWith({
+    'node_modules/bundler': bundler,
+    'node_modules/bundler/node_modules/inner': { version: '2.0.0', inBundle: true },
+  });
+  assert.deepEqual(findProblems(pkg, quiet), { problems: [], warnings: [] });
+
+  const scripted = lockWith({
+    'node_modules/bundler': bundler,
+    'node_modules/bundler/node_modules/inner': { version: '2.0.0', inBundle: true, hasInstallScript: true },
+  });
+  const { problems } = findProblems(pkg, scripted);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /inner@2\.0\.0/);
+});
+
 test('format and identity mismatches are reported', () => {
   const lock = { ...lockWith({}), lockfileVersion: 2, version: '0.0.1' };
   assert.equal(findProblems(pkg, lock).problems.length, 2);

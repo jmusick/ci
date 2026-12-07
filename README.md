@@ -28,7 +28,8 @@ Without either, any npm passes.
 
 **Lockfile integrity** ([`scripts/check-lockfile.mjs`](scripts/check-lockfile.mjs), from orboro-net).
 The lockfile must be format 3, and every package must come from registry.npmjs.org over HTTPS with a
-sha512 hash and a tarball URL that names that package and version. A dependency with install scripts
+sha512 hash and a tarball URL that names that package and version. Bundled dependencies are exempt,
+since they ship inside their parent's tarball and its hash covers them. A dependency with install scripts
 must be listed in package.json `allowScripts` (an entry set to `false` counts as reviewed). That rule
 fails the job when the repo has an `allowScripts` field or `strict-allow-scripts=true` in `.npmrc`, and
 is only a warning otherwise.

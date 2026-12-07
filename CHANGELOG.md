@@ -7,6 +7,12 @@
 - `templates/dependabot.yml` now checks monthly instead of weekly on Mondays, and new jmusick/ci
   releases skip the github-actions cooldown so callers see them right away.
 
+### Fixed
+
+- The lockfile integrity check no longer rejects bundled dependencies. npm records no resolved URL or
+  integrity hash for them, since they ship inside their parent's tarball. Their install scripts still
+  need review.
+
 ## [0.3.0] - 2026-10-26
 
 ### Removed
