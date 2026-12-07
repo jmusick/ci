@@ -18,11 +18,14 @@ Reusable GitHub Actions workflows that jmusick's repos call from a short `ci.yml
 | `scripts/*.mjs` | baseline, web-app | The npm version floor and lockfile integrity checks, dependency-free Node |
 | `templates/` | copied by hand | Starting points for a repo's `ci.yml`, `release.yml` and `dependabot.yml` |
 
-Current callers, all pinned to v0.3.0: dorian-black, firelands-current, hidden-lodge-website, jd-musick,
-jm, orboro-net, pneumaris, simon-rook, stone-dragon-media and tagstash use `baseline.yml` and
-`web-app.yml` (hidden-lodge-website also `release.yml`), and skills and wrought-arcana use
-`baseline.yml`. Each repo that hasn't moved yet has its own issue to add them: hidden-lodge-sim,
-hidden-lodge-addon, hidden-lodge-desktop, tagstash-extension and chomp-chomp-panic.
+Current callers, all 19 pinned to v0.3.0:
+
+- `baseline.yml` and `web-app.yml`: astir, dorian-black, firelands-current, hidden-lodge-website,
+  jd-musick, jm, orboro-net, pneumaris, simon-rook, stone-dragon-media and tagstash.
+- `baseline.yml` only: chomp-chomp-panic, hidden-lodge-addon, hidden-lodge-desktop, hidden-lodge-sim,
+  price-scout, skills, tagstash-extension and wrought-arcana.
+- `release.yml` as well: astir, hidden-lodge-desktop, hidden-lodge-website, price-scout and
+  tagstash-extension.
 
 ## Changes reach callers only through a pin bump
 
@@ -77,6 +80,7 @@ comment. So:
 
 ## Releases
 
-Releases are cut with `/patch` or `/minor`: one commit with the subject `vX.Y.Z - Summary`, a `vX.Y.Z`
-tag, and a push. `publish.yml` then publishes the GitHub Release. Nothing makes the release wait for
-Self-check, so run the script tests locally before releasing.
+Releases are cut with `/release`, following this section where the skill's own steps differ: one
+commit with the subject `vX.Y.Z - Summary`, a `vX.Y.Z` tag, and a push. Before 1.0, a breaking change
+is a minor, not a major. `publish.yml` then publishes the GitHub Release. Nothing makes the release wait
+for Self-check, so run the script tests locally before releasing.
