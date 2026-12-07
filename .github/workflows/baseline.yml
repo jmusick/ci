@@ -28,10 +28,6 @@ on:
         description: Lowest npm audit severity that fails the job (low, moderate, high or critical).
         type: string
         default: high
-      npm-min-version:
-        description: Oldest npm allowed. Empty means 11.19.0 when .npmrc sets min-release-age or strict-allow-scripts, and no minimum otherwise.
-        type: string
-        default: ''
       ignore-gitleaks-allow:
         description: Report findings even on lines marked with an inline gitleaks:allow comment, so exceptions can only live in .gitleaks.toml.
         type: boolean
@@ -138,9 +134,7 @@ jobs:
 
       - name: npm version floor
         if: steps.npm.outputs.found == 'true'
-        env:
-          NPM_MIN_VERSION: ${{ inputs.npm-min-version }}
-        run: node "$RUNNER_TEMP/shared-ci/check-npm-version.mjs" --min "$NPM_MIN_VERSION"
+        run: node "$RUNNER_TEMP/shared-ci/check-npm-version.mjs"
 
       - name: Lockfile integrity
         if: steps.npm.outputs.found == 'true'

@@ -3,10 +3,10 @@
 // not know without a warning, so a project that relies on min-release-age or strict-allow-scripts would
 // install without those safeguards and still pass.
 //
-// The floor is the explicit --min value when one is given. Otherwise it is NPMRC_FLOOR when .npmrc sets
-// one of NPMRC_SETTINGS, and there is no floor at all when it sets neither.
+// The floor is NPMRC_FLOOR when .npmrc sets one of NPMRC_SETTINGS, and there is no floor at all when it
+// sets neither.
 //
-// Usage: node check-npm-version.mjs [--min X.Y.Z] [project dir]
+// Usage: node check-npm-version.mjs [project dir]
 
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -30,22 +30,18 @@ export function isOlder(version, floor) {
   return false;
 }
 
-export function requiredFloor(explicit, npmrc = '') {
-  if (explicit) return { floor: explicit, reason: 'the npm-min-version input asks for it' };
+export function requiredFloor(npmrc = '') {
   const settings = NPMRC_SETTINGS.filter((name) => new RegExp(`^\\s*${name}\\s*=`, 'm').test(npmrc));
   if (settings.length === 0) return { floor: null, reason: '.npmrc sets nothing that needs a newer npm' };
   return { floor: NPMRC_FLOOR, reason: `.npmrc sets ${settings.join(' and ')}, which older npm ignores` };
 }
 
 function main() {
-  const args = process.argv.slice(2);
-  const minAt = args.indexOf('--min');
-  const explicit = minAt === -1 ? '' : (args.splice(minAt, 2)[1] ?? '');
-  const root = resolve(args[0] ?? '.');
+  const root = resolve(process.argv[2] ?? '.');
   const npmrcPath = join(root, '.npmrc');
   const npmrc = existsSync(npmrcPath) ? readFileSync(npmrcPath, 'utf8') : '';
 
-  const { floor, reason } = requiredFloor(explicit, npmrc);
+  const { floor, reason } = requiredFloor(npmrc);
   // Through a shell, so Windows finds npm.cmd as well.
   const npm = execSync('npm --version', { cwd: root, encoding: 'utf8' }).trim();
   if (!floor) {

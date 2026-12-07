@@ -19,13 +19,11 @@ check changed here reaches every repo on its next pin bump.
 | `node-version-file` | | For example `.nvmrc` or `.node-version`, relative to the repo root. |
 | `working-directory` | `.` | Folder with `package.json` and `package-lock.json` for the npm checks. The secret scan always covers the whole repo. |
 | `audit-level` | `high` | Lowest `npm audit` severity that fails the job. |
-| `npm-min-version` | | Oldest npm allowed. See the npm version floor below. |
 | `ignore-gitleaks-allow` | `false` | Report findings even on lines with an inline `gitleaks:allow` comment, so exceptions can only live in `.gitleaks.toml`. |
 
 **npm version floor** ([`scripts/check-npm-version.mjs`](scripts/check-npm-version.mjs)). Older npm
 ignores `.npmrc` settings it doesn't know, without a warning. So when `.npmrc` sets `min-release-age` or
-`strict-allow-scripts`, npm must be 11.19.0 or newer. `npm-min-version` sets a floor explicitly instead.
-Without either, any npm passes.
+`strict-allow-scripts`, npm must be 11.19.0 or newer. Otherwise any npm passes.
 
 **Lockfile integrity** ([`scripts/check-lockfile.mjs`](scripts/check-lockfile.mjs), from orboro-net).
 The lockfile must be format 3, and every package must come from registry.npmjs.org over HTTPS with a
@@ -48,8 +46,8 @@ The checks job installs from the lockfile and runs whichever of these commands a
 | `build-command` | `npm run build` |
 | `after-build-command` | |
 
-Before installing, the checks job applies the same npm version floor as the baseline, with the same
-`npm-min-version` input, and the same lockfile integrity check. The baseline runs that check in
+Before installing, the checks job applies the same npm version floor and lockfile integrity check as
+the baseline. The baseline runs that check in
 parallel, so without this copy `npm ci` could run an unreviewed install script before anything
 rejected it.
 

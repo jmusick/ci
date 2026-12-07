@@ -17,6 +17,12 @@
 - `templates/dependabot.yml` now checks monthly instead of weekly on Mondays, and new jmusick/ci
   releases skip the github-actions cooldown so callers see them right away.
 
+### Removed
+
+- The `npm-min-version` input on `baseline.yml` and `web-app.yml`. No caller set it. The npm version
+  floor still applies on its own when `.npmrc` sets `min-release-age` or `strict-allow-scripts`. A
+  caller that sets the input must remove it when bumping its pin.
+
 ### Fixed
 
 - The lockfile integrity check no longer rejects bundled dependencies. npm records no resolved URL or

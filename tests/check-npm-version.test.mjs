@@ -17,18 +17,14 @@ test('isOlder compares major, minor and patch numerically', () => {
   assert.equal(isOlder('12.0.0', '11.19.0'), false);
 });
 
-test('an explicit minimum wins over .npmrc', () => {
-  assert.equal(requiredFloor('11.25.0', 'min-release-age=7').floor, '11.25.0');
-});
-
 test('.npmrc safeguards that older npm ignores set the floor', () => {
-  assert.equal(requiredFloor('', 'min-release-age=7\n').floor, NPMRC_FLOOR);
-  assert.equal(requiredFloor('', '# note\nstrict-allow-scripts=true\n').floor, NPMRC_FLOOR);
-  assert.match(requiredFloor('', 'min-release-age=7\nstrict-allow-scripts=true').reason, /min-release-age and strict-allow-scripts/);
+  assert.equal(requiredFloor('min-release-age=7\n').floor, NPMRC_FLOOR);
+  assert.equal(requiredFloor('# note\nstrict-allow-scripts=true\n').floor, NPMRC_FLOOR);
+  assert.match(requiredFloor('min-release-age=7\nstrict-allow-scripts=true').reason, /min-release-age and strict-allow-scripts/);
 });
 
-test('no floor without an explicit minimum or a relevant .npmrc setting', () => {
-  assert.equal(requiredFloor('', 'engine-strict=true\n').floor, null);
-  assert.equal(requiredFloor('', '# min-release-age=7\n').floor, null);
-  assert.equal(requiredFloor('').floor, null);
+test('no floor without a relevant .npmrc setting', () => {
+  assert.equal(requiredFloor('engine-strict=true\n').floor, null);
+  assert.equal(requiredFloor('# min-release-age=7\n').floor, null);
+  assert.equal(requiredFloor().floor, null);
 });
